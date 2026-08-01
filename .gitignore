@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+data/*.sqlite3
+data/*.sqlite3-*
+data/secret.key
+data/uploads/
+data/*.log
+tests/.runtime_app_test.sqlite3*
+tests/.runtime_*_test.sqlite3*
+tests/.runtime_*_uploads/
+frontend/node_modules/
+frontend/.npm-cache/
+car_manager/web_dist/
+~$*.docx
+*.tmp

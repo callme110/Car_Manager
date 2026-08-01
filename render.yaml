@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: car-manager
+    runtime: python
+    buildCommand: python -m pip install -r requirements.txt && npm --prefix frontend ci && npm --prefix frontend run build
+    startCommand: python -m car_manager.web --host 0.0.0.0
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+    disk:
+      name: car-manager-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

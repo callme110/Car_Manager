@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="车管家二手车门店经营、库存管理与 AI 收车估价系统">
+    <title>车管家</title>
+    <link rel="icon" href="/static/logo-car-manager.png" type="image/png">
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <main id="login-screen" class="login-screen hidden">
+      <section class="login-brand-panel" aria-label="车管家产品介绍">
+        <img src="/static/logo-car-manager.png" alt="车管家" class="login-brand-logo">
+        <div class="login-brand-copy">
+          <span class="login-product-tag">门店经营 · AI 估价</span>
+          <h2>每个身份，只看当下需要完成的工作</h2>
+          <p>老板掌握经营、库存与财务，销售员专注车辆录入、库存跟进和 AI 收车咨询。</p>
+        </div>
+        <div class="login-role-grid" aria-label="角色工作区">
+          <div><strong>老板工作台</strong><span>经营全景与利润决策</span></div>
+          <div><strong>销售工作台</strong><span>车辆作业与收车估价</span></div>
+        </div>
+      </section>
+      <form id="login-form" class="login-panel">
+        <div class="login-form-heading">
+          <p class="eyebrow">CAR MANAGER</p>
+          <h1>登录工作台</h1>
+          <p>系统会根据账号身份自动进入对应界面。</p>
+        </div>
+        <label>用户名<input name="username" autocomplete="username" placeholder="请输入用户名" required></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required></label>
+        <button type="submit">登录系统</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </main>
+
+    <div id="app-shell" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="/static/logo-car-manager.png" alt="车管家">
+        </div>
+        <div class="workspace-profile">
+          <span id="workspace-label">当前工作区</span>
+          <strong id="workspace-name">经营管理工作台</strong>
+          <small id="workspace-description">门店经营与财务总览</small>
+        </div>
+        <nav aria-label="主导航">
+          <button class="nav" data-view="workbench" data-module="workbench"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg></span><span>销售工作台</span></button>
+          <button class="nav active" data-view="dashboard" data-module="dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg></span><span>经营看板</span></button>
+          <button class="nav" data-view="cars" data-module="cars"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 11 1.5-4h11l1.5 4M3 14h18v5h-3v-2H6v2H3v-5Zm3 0h.01M18 14h.01"/></svg></span><span>车辆档案</span></button>
+          <button class="nav" data-view="inventory" data-module="inventory"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4V7Zm3-3h10v3H7V4Zm1 7h8m-4 0v5"/></svg></span><span>库存管理</span></button>
+          <button class="nav" data-view="costs" data-module="costs"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4V5Zm3 4h10M7 13h4m-4 3h7"/></svg></span><span>成本费用</span></button>
+          <button class="nav" data-view="sales" data-module="sales"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18V6m0 12h16M7 15l4-4 3 2 5-6"/></svg></span><span>销售记录</span></button>
+          <button class="nav" data-view="stats" data-module="stats"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V10h3v10H5Zm6 0V4h3v16h-3Zm6 0v-7h3v7h-3Z"/></svg></span><span>利润报表</span></button>
+          <button class="nav" data-view="agent" data-module="agent"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m-7 6H2m20 0h-3M5.6 5.6 3.5 3.5m14.9 2.1 2.1-2.1M8 10a4 4 0 1 1 8 0c0 2-1 3-2 4v2h-4v-2c-1-1-2-2-2-4Zm2 10h4"/></svg></span><span>AI 收车顾问</span></button>
+          <button class="nav" data-view="system" data-module="system"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm8 4 2 1-2 4-2-1-2 2v2h-4v-2l-2-2-2 1-2-4 2-1 1-3-1-2 4-2 1 2h3l1-2 4 2-1 2 1 3Z"/></svg></span><span>系统设置</span></button>
+        </nav>
+        <div class="sidebar-footer">
+          <div>
+            <strong id="session-user"></strong>
+            <small id="session-role"></small>
+          </div>
+          <button id="logout-btn" class="ghost">退出</button>
+        </div>
+      </aside>
+
+      <main class="content" id="main-content" tabindex="-1">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="view-kicker">Dashboard</p>
+            <h2 id="view-title">经营看板</h2>
+          </div>
+          <div class="topbar-actions">
+            <span id="topbar-role" class="role-chip">老板</span>
+            <button id="account-button" class="ghost account-button" type="button">账号设置</button>
+            <div class="exports" id="export-actions">
+              <a href="/api/export/cars">导出车辆</a>
+              <a href="/api/export/sales">导出销售</a>
+              <a href="/api/export/costs">导出成本</a>
+            </div>
+          </div>
+        </header>
+
+        <div id="password-warning" class="notice warning hidden">
+          当前账号仍在使用初始密码。<button id="password-warning-action" type="button" class="notice-action">立即修改</button>
+        </div>
+        <div id="demo-data-warning" class="notice demo hidden">
+          当前经营指标包含模拟数据，不代表门店真实业绩。
+        </div>
+        <div id="toast" class="toast hidden" role="status"></div>
+
+        <section id="workbench" class="view" data-module="workbench">
+          <header class="workspace-hero">
+            <div>
+              <p class="section-kicker">今日销售作业</p>
+              <h3>车辆信息、库存跟进和估价咨询集中处理</h3>
+              <p>工作台不会显示门店销售额、利润或财务报表，业务数据边界由服务端同步执行。</p>
+            </div>
+            <div class="workspace-actions" aria-label="常用操作">
+              <button type="button" data-view-target="cars">录入车辆</button>
+              <button type="button" class="secondary" data-view-target="inventory">查看库存</button>
+              <button type="button" class="secondary" data-view-target="agent">AI 收车咨询</button>
+            </div>
+          </header>
+          <div id="workbench-kpis" class="kpi-grid workbench-kpis"></div>
+          <div class="split workbench-split">
+            <section>
+              <div class="section-heading">
+                <div><p class="section-kicker">Inventory Focus</p><h3>优先跟进车辆</h3></div>
+                <button type="button" class="text-button" data-view-target="inventory">打开库存</button>
+              </div>
+              <div id="workbench-inventory"></div>
+            </section>
+            <section class="workflow-panel">
+              <p class="section-kicker">Suggested Flow</p>
+              <h3>今日作业顺序</h3>
+              <ol class="workflow-list">
+                <li><span>01</span><div><strong>登记候选车辆</strong><small>完善基础信息、车况与附件</small></div></li>
+                <li><span>02</span><div><strong>调用 AI 估价</strong><small>用历史成交和外部样本推演预算</small></div></li>
+                <li><span>03</span><div><strong>跟进在库车辆</strong><small>关注预警车、状态与挂牌调整</small></div></li>
+              </ol>
+            </section>
+          </div>
+        </section>
+
+        <section id="dashboard" class="view active" data-module="dashboard">
+          <div id="kpi-grid" class="kpi-grid"></div>
+          <section class="panel chart-panel dashboard-chart-panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">本年度</p>
+                <h3>利润与销量走势</h3>
+              </div>
+              <button class="text-button" type="button" data-action="open-profit-report">查看完整报表</button>
+            </div>
+            <div id="dashboard-profit-chart" class="chart-canvas chart-canvas-compact"></div>
+          </section>
+          <div class="split">
+            <section>
+              <h3>库存风险</h3>
+              <div id="slow-inventory"></div>
+            </section>
+            <section>
+              <h3>近期成交</h3>
+              <div id="recent-sales"></div>
+            </section>
+          </div>
+          <div class="split">
+            <section>
+              <h3>热销与高利润车型</h3>
+              <div id="model-rankings"></div>
+            </section>
+            <section>
+              <h3>低周转与亏损提醒</h3>
+              <div id="risk-rankings"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="cars" class="view" data-module="cars">
+          <form id="car-form" class="panel form-grid write-only">
+            <input type="hidden" name="id">
+            <label>车辆编号<input name="car_code" placeholder="留空自动生成"></label>
+            <label>品牌<input name="brand" required placeholder="丰田"></label>
+            <label>车型<input name="model" required placeholder="凯美瑞"></label>
+            <label>年款<input name="year_version" placeholder="2022款"></label>
+            <label>上牌年份<input name="license_year" type="number" min="1990" max="2100"></label>
+            <label>里程数（公里）<input name="mileage" type="number" min="0"></label>
+            <label>颜色<input name="color"></label>
+            <label>能源类型<input name="energy_type" placeholder="汽油/混动/纯电"></label>
+            <label>排量<input name="displacement"></label>
+            <label>配置<input name="configuration"></label>
+            <label>车况等级<input name="condition_level" placeholder="A/B/C"></label>
+            <label>首次上牌月份<input name="first_registration_month" type="month"></label>
+            <label>交易城市<input name="city" placeholder="成都"></label>
+            <label>过户次数<input name="transfer_count" type="number" min="0" value="0"></label>
+            <label>使用性质<input name="usage_type" placeholder="非营运/营运"></label>
+            <label>事故等级
+              <select name="accident_level">
+                <option value="">未记录</option>
+                <option value="none">无事故</option>
+                <option value="cosmetic">外观修复</option>
+                <option value="minor">轻微事故</option>
+                <option value="major">重大事故</option>
+              </select>
+            </label>
+            <label>做漆面数<input name="paint_panels" type="number" min="0" value="0"></label>
+            <label>覆盖件更换数<input name="replaced_panels" type="number" min="0" value="0"></label>
+            <label>维保完整度<input name="maintenance_score" type="number" min="0" max="1" step="0.1" placeholder="0-1"></label>
+            <label class="check vehicle-risk-check"><input name="structural_damage" type="checkbox" value="1"> 存在结构件损伤</label>
+            <label>购入日期<input name="purchase_date" type="date" required></label>
+            <label>购入价（元）<input name="purchase_price" type="number" step="0.01" min="0.01" required></label>
+            <label>预计售价（元）<input name="expected_price" type="number" step="0.01" min="0"></label>
+            <label>当前售价（元）<input name="current_price" type="number" step="0.01" min="0"></label>
+            <label>来源渠道<input name="source_channel"></label>
+            <label>状态<select name="status"></select></label>
+            <label>照片/合同地址<input name="photo_url" type="url" placeholder="对象存储或图床 URL"></label>
+            <label>上传照片/合同
+              <span class="upload-control">
+                <input id="car-file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf">
+                <button id="upload-file-btn" type="button" class="secondary">上传</button>
+              </span>
+            </label>
+            <label class="wide">备注<textarea name="remark" rows="2"></textarea></label>
+            <div class="form-actions wide">
+              <button type="submit">保存车辆</button>
+              <button type="button" id="reset-car" class="secondary">清空</button>
+            </div>
+          </form>
+          <div class="toolbar">
+            <input id="car-filter-brand" placeholder="品牌筛选" aria-label="车辆品牌筛选">
+            <input id="car-filter-model" placeholder="车型筛选" aria-label="车辆车型筛选">
+            <select id="car-filter-status" aria-label="车辆状态筛选"><option value="">全部状态</option></select>
+            <select id="car-filter-segment" aria-label="车辆价位段筛选"><option value="">全部价位段</option></select>
+            <label class="check"><input id="car-filter-overdue" type="checkbox"> 只看超期</label>
+            <button id="refresh-cars" class="secondary">查询</button>
+          </div>
+          <div id="car-list"></div>
+        </section>
+
+        <section id="inventory" class="view" data-module="inventory">
+          <div id="inventory-kpis" class="kpi-grid compact-kpis"></div>
+          <form id="inventory-form" class="panel form-grid compact write-only">
+            <input type="hidden" name="car_id">
+            <label class="wide">当前车辆<input name="car_label" readonly placeholder="从下表选择一辆车"></label>
+            <label>库存状态<select name="status"></select></label>
+            <label>当前售价（元）<input name="current_price" type="number" step="0.01" min="0"></label>
+            <label class="wide">调整说明<textarea name="remark" rows="2" placeholder="记录调价、下架或预订原因"></textarea></label>
+            <div class="form-actions wide">
+              <button type="submit">保存库存调整</button>
+              <button type="button" id="reset-inventory" class="secondary">清空</button>
+            </div>
+          </form>
+          <div class="toolbar">
+            <input id="inventory-filter-brand" placeholder="品牌" aria-label="库存品牌筛选">
+            <input id="inventory-filter-model" placeholder="车型" aria-label="库存车型筛选">
+            <select id="inventory-filter-status" aria-label="库存状态筛选"><option value="">全部库存状态</option></select>
+            <select id="inventory-filter-risk" aria-label="库存风险筛选">
+              <option value="">全部风险</option>
+              <option value="normal">正常</option>
+              <option value="warning">预警</option>
+              <option value="critical">严重</option>
+            </select>
+            <button id="refresh-inventory" class="secondary">查询</button>
+          </div>
+          <div id="inventory-list"></div>
+          <section id="event-panel" class="panel hidden">
+            <div class="section-heading">
+              <h3 id="event-title">车辆轨迹</h3>
+              <button class="secondary" data-action="close-events">关闭</button>
+            </div>
+            <div id="event-list"></div>
+          </section>
+        </section>
+
+        <section id="costs" class="view" data-module="costs">
+          <form id="cost-form" class="panel form-grid compact write-only">
+            <input type="hidden" name="id">
+            <label class="wide">车辆<select name="car_id" required></select></label>
+            <label>成本类型<select name="cost_type"></select></label>
+            <label>成本金额（元）<input name="cost_amount" type="number" step="0.01" min="0.01" required></label>
+            <label>发生日期<input name="cost_date" type="date" required></label>
+            <label class="wide">备注<textarea name="remark" rows="2"></textarea></label>
+            <div class="form-actions wide">
+              <button type="submit">保存成本</button>
+              <button type="button" id="reset-cost" class="secondary">清空</button>
+            </div>
+          </form>
+          <div class="toolbar">
+            <select id="cost-filter-car" aria-label="成本车辆筛选"><option value="">全部车辆</option></select>
+            <select id="cost-filter-type" aria-label="成本类型筛选"><option value="">全部成本类型</option></select>
+            <input id="cost-filter-from" type="date" aria-label="成本开始日期">
+            <input id="cost-filter-to" type="date" aria-label="成本结束日期">
+            <button id="refresh-costs" class="secondary">查询</button>
+            <strong id="cost-total"></strong>
+          </div>
+          <div id="cost-list"></div>
+        </section>
+
+        <section id="sales" class="view" data-module="sales">
+          <form id="sale-form" class="panel form-grid compact write-only">
+            <input type="hidden" name="id">
+            <label class="wide">车辆<select name="car_id" required></select></label>
+            <label>销售日期<input name="sale_date" type="date" required></label>
+            <label>成交价格（元）<input name="sale_price" type="number" step="0.01" min="0.01" required></label>
+            <label>金融/保险返佣<input name="finance_income" type="number" step="0.01" min="0"></label>
+            <label>过户费用<input name="transfer_fee" type="number" step="0.01" min="0"></label>
+            <label>销售渠道<input name="sale_channel" placeholder="门店/抖音/闲鱼"></label>
+            <label>销售人员<input name="salesperson"></label>
+            <label>客户姓名<input name="customer_name"></label>
+            <label>客户电话<input name="customer_phone"></label>
+            <label class="wide">销售备注<textarea name="remark" rows="2"></textarea></label>
+            <div class="form-actions wide">
+              <button type="submit">保存销售</button>
+              <button type="button" id="reset-sale" class="secondary">清空</button>
+            </div>
+          </form>
+          <div class="toolbar">
+            <input id="sale-filter-month" type="month" aria-label="销售月份">
+            <input id="sale-filter-brand" placeholder="品牌" aria-label="销售品牌筛选">
+            <input id="sale-filter-model" placeholder="车型" aria-label="销售车型筛选">
+            <input id="sale-filter-channel" placeholder="销售渠道" aria-label="销售渠道筛选">
+            <input id="sale-filter-person" placeholder="销售人员" aria-label="销售人员筛选">
+            <input id="sale-filter-min-profit" type="number" placeholder="最低利润" aria-label="最低利润筛选">
+            <input id="sale-filter-max-profit" type="number" placeholder="最高利润" aria-label="最高利润筛选">
+            <button id="refresh-sales" class="secondary">查询</button>
+            <strong id="sale-total-profit"></strong>
+          </div>
+          <div id="sale-list"></div>
+        </section>
+
+        <section id="stats" class="view" data-module="stats">
+          <div class="toolbar report-toolbar panel">
+            <input id="stats-year" type="number" min="2000" max="2100" aria-label="统计年份">
+            <input id="stats-model" placeholder="车型历史查询，如 凯美瑞" aria-label="车型历史查询">
+            <button id="refresh-stats" class="secondary">刷新统计</button>
+          </div>
+          <div id="profit-summary" class="kpi-grid report-kpis"></div>
+          <section class="panel chart-panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">月度趋势</p>
+                <h3>净利润与销量</h3>
+              </div>
+              <div class="chart-legend" aria-label="图例">
+                <span><i class="legend-profit"></i>净利润</span>
+                <span><i class="legend-sales"></i>销量</span>
+              </div>
+            </div>
+            <div id="monthly-chart" class="chart-canvas"></div>
+          </section>
+          <div class="report-chart-grid">
+            <section class="panel chart-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker">利润结构</p>
+                  <h3>品牌利润贡献</h3>
+                </div>
+              </div>
+              <div id="brand-profit-chart" class="chart-canvas ranking-chart"></div>
+              <details class="inline-details">
+                <summary>查看品牌明细</summary>
+                <div id="brand-stats"></div>
+              </details>
+            </section>
+            <section class="panel chart-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker">利润结构</p>
+                  <h3>价位段利润贡献</h3>
+                </div>
+              </div>
+              <div id="segment-profit-chart" class="chart-canvas ranking-chart"></div>
+              <details class="inline-details">
+                <summary>查看价位段与补货明细</summary>
+                <div id="segment-stats"></div>
+              </details>
+            </section>
+          </div>
+          <details class="panel report-details">
+            <summary>
+              <span>月度经营明细</span>
+              <small>销售额、购入、周转率与库存天数</small>
+            </summary>
+            <div id="monthly-stats"></div>
+          </details>
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">历史对比</p>
+                <h3>车型年度表现</h3>
+              </div>
+            </div>
+            <div id="model-stats"></div>
+          </section>
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <h3>在库车辆好卖度</h3>
+                <p class="muted">概率经过小样本平滑；置信度低时应视为提醒，不应视为承诺。</p>
+              </div>
+            </div>
+            <div id="prediction-list"></div>
+          </section>
+          <div class="split">
+            <section>
+              <h3>候选车辆采购评估</h3>
+              <form id="candidate-form" class="form-grid compact">
+                <label>品牌<input name="brand" required></label>
+                <label>车型<input name="model" required></label>
+                <label>上牌年份<input name="license_year" type="number" min="1990" max="2100"></label>
+                <label>里程数<input name="mileage" type="number" min="0"></label>
+                <label>车况等级<input name="condition_level" placeholder="A/B/C"></label>
+                <label>购入价<input name="purchase_price" type="number" step="0.01" min="0.01" required></label>
+                <label>预计售价<input name="expected_price" type="number" step="0.01" min="0.01" required></label>
+                <label>预计额外成本<input name="expected_extra_cost" type="number" step="0.01" min="0"></label>
+                <div class="form-actions wide"><button type="submit">生成评估</button></div>
+              </form>
+            </section>
+            <section>
+              <h3>评估结果</h3>
+              <div id="candidate-result"><p class="empty">填写候选车辆后生成评估</p></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="agent" class="view" data-module="agent">
+          <div class="agent-layout">
+            <aside class="agent-history">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker">Valuation Agent</p>
+                  <h3>估价会话</h3>
+                </div>
+                <button id="new-agent-conversation" class="secondary write-only" type="button">新建</button>
+              </div>
+              <div id="agent-conversation-list" class="agent-conversation-list"></div>
+            </aside>
+
+            <section class="agent-chat">
+              <header class="agent-chat-header">
+                <div>
+                  <h3 id="agent-conversation-title">AI 收车顾问</h3>
+                  <p class="muted">金额由估价引擎计算，Agent 负责理解、补问和解释。</p>
+                </div>
+                <span id="agent-provider-badge" class="badge neutral">本地 Agent</span>
+              </header>
+              <div id="agent-messages" class="agent-messages" aria-live="polite">
+                <div class="agent-empty">
+                  <strong>从一辆候选车开始</strong>
+                  <p>输入年款、车型、里程、地区和车况，系统会逐步补齐条件。</p>
+                </div>
+              </div>
+              <div class="agent-prompts write-only" aria-label="示例问题">
+                <button type="button" class="agent-prompt">2020 年凯美瑞，8 万公里，无重大事故，两处做漆，在成都，大概多少钱能收？</button>
+                <button type="button" class="agent-prompt">如果里程减少到 5 万公里，收车预算会变化多少？</button>
+              </div>
+              <form id="agent-message-form" class="agent-composer write-only">
+                <textarea name="content" rows="3" maxlength="4000" placeholder="描述车辆，或继续补充车况、里程、地区……" required></textarea>
+                <button type="submit">发送</button>
+              </form>
+            </section>
+
+            <aside class="agent-context">
+              <section>
+                <p class="section-kicker">Current Vehicle</p>
+                <h3>当前车辆画像</h3>
+                <div id="agent-profile"><p class="empty">尚未识别车辆信息</p></div>
+              </section>
+              <section>
+                <p class="section-kicker">Guardrails</p>
+                <h3>决策边界</h3>
+                <ul class="agent-guardrails">
+                  <li>所有金额来自确定性估价引擎</li>
+                  <li>低样本时扩大区间并降低置信度</li>
+                  <li>重大事故车辆必须人工复检</li>
+                  <li>未接入行情时明确标注数据口径</li>
+                </ul>
+              </section>
+            </aside>
+          </div>
+          <section class="market-samples panel" aria-labelledby="market-samples-title">
+            <div class="section-heading market-samples-heading">
+              <div>
+                <p class="section-kicker">External Evidence</p>
+                <h3 id="market-samples-title">外部市场样本</h3>
+                <p id="market-source-note" class="muted">正在读取市场样本……</p>
+              </div>
+              <span class="badge neutral">不计入经营报表</span>
+            </div>
+            <div id="market-summary" class="market-summary" aria-live="polite"></div>
+            <details class="market-details">
+              <summary>
+                <span>查看样本明细</span>
+                <small>公开来源快照仅用于 Agent 估价证据与界面测试</small>
+              </summary>
+              <div id="market-list"></div>
+            </details>
+          </section>
+        </section>
+
+        <section id="system" class="view" data-module="system">
+          <section class="panel">
+              <h3>库存预警与资金参数</h3>
+              <form id="settings-form" class="form-grid compact admin-only">
+                <label>预警天数<input name="inventory_warning_days" type="number" min="1" required></label>
+                <label>严重天数<input name="inventory_critical_days" type="number" min="2" required></label>
+                <label>日资金成本率<input name="daily_capital_rate" type="number" step="0.00001" min="0" max="0.01" required></label>
+                <label>目标利润率<input name="target_profit_rate" type="number" step="0.01" min="0.01" max="0.30" required></label>
+                <label>最低利润率<input name="minimum_profit_rate" type="number" step="0.01" min="0.01" max="0.30" required></label>
+                <label>单车收购资金上限（元）<input name="max_purchase_budget" type="number" step="1000" min="0" required></label>
+                <div class="form-actions wide"><button type="submit">保存参数</button></div>
+              </form>
+              <p class="muted">例如 0.0002 表示日资金成本率 0.02%；资金上限填 0 表示不单独限制。</p>
+          </section>
+          <section class="panel admin-only">
+            <div class="section-heading">
+              <div>
+                <h3>账号与权限</h3>
+                <p class="muted">老板拥有经营与财务全景；销售员仅使用车辆、库存和 AI 咨询；只读访客只能浏览授权模块。</p>
+              </div>
+            </div>
+            <form id="user-form" class="toolbar" autocomplete="off">
+              <input name="username" autocomplete="off" placeholder="新用户名" required>
+              <input name="password" type="password" autocomplete="new-password" minlength="10" placeholder="初始密码" required>
+              <select name="role">
+                <option value="operator">销售员</option>
+                <option value="viewer">只读访客</option>
+                <option value="admin">老板</option>
+              </select>
+              <button type="submit">创建账号</button>
+            </form>
+            <div id="user-list"></div>
+          </section>
+          <section class="panel admin-only">
+            <div class="section-heading">
+              <div>
+                <h3>整库备份与操作日志</h3>
+                <p class="muted">整库 JSON 备份不包含用户密码哈希，适合业务数据归档。</p>
+              </div>
+              <a class="button" href="/api/export/backup">下载整库备份</a>
+            </div>
+            <div id="audit-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-dialog-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="section-kicker">Account Security</p>
+          <h2 id="account-dialog-title">账号与密码</h2>
+        </div>
+        <button id="close-account-dialog" class="icon-button" type="button" aria-label="关闭账号设置">×</button>
+      </div>
+      <p class="muted">新密码至少 10 个字符，并同时包含字母和数字。</p>
+      <form id="password-form" class="form-grid compact">
+        <label class="wide">当前密码<input name="current_password" type="password" autocomplete="current-password" required></label>
+        <label class="wide">新密码<input name="new_password" type="password" autocomplete="new-password" minlength="10" required></label>
+        <div class="form-actions wide"><button type="submit">修改密码</button></div>
+      </form>
+    </dialog>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

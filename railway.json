@@ -1,0 +1,13 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "RAILPACK",
+    "buildCommand": "python -m pip install -r requirements.txt && npm --prefix frontend ci && npm --prefix frontend run build"
+  },
+  "deploy": {
+    "startCommand": "python -m car_manager.web --host 0.0.0.0",
+    "healthcheckPath": "/health/ready",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 3
+  }
+}
